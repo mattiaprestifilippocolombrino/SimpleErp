@@ -1,52 +1,77 @@
 # SimpleERP
 
-A full-stack Enterprise Resource Planning (ERP) application designed to manage clients, products, orders and business operations through a centralized web interface.
+**A full-stack ERP management system built with Java, Spring Boot, Angular and PostgreSQL.**
 
-The project was developed to practice backend engineering, REST API design, database management and modern frontend development.
+SimpleERP is a web application designed to simplify business management by providing a centralized platform for managing clients, products, inventory and orders.
+
+The project follows a **modular monolith architecture**, with a RESTful backend and a responsive Angular frontend.
+
+## Screenshots
+
+### Dashboard
+An overview of business activity, including clients, products, orders and recent transactions.
+
+![Dashboard](doc/dashboard.png)
+
+### Client Management
+Manage business clients, search records and perform CRUD operations.
+
+![Clients](doc/clienti.png)
+
+### Product Management
+Manage the product catalog, SKUs, prices, stock quantities and availability.
+
+![Products](doc/prodotti.png)
+
+### Order Management
+Create and manage orders, add multiple products, view order details and manage order status.
+
+![Orders](doc/ordini.png)
 
 ## Features
 
-### Dashboard
-- Overview of clients, products and orders.
-- Summary of order values.
-- Recent orders.
+- **Dashboard:** business overview and recent orders.
+- **Client Management:** create, update, delete and search clients.
+- **Product Management:** manage products, SKUs, prices and stock.
+- **Order Management:** create orders with multiple items, calculate totals, confirm and cancel orders.
+- **Pagination and Filtering:** navigate and search through business records.
+- **Centralized Error Handling:** consistent backend and frontend error management.
+- **API Documentation:** interactive REST API documentation with Swagger.
 
-### Client Management
-- Create, update and delete clients.
-- Browse and search clients.
-- Paginated results.
+## Technology Stack
 
-### Product Management
-- Create, update and delete products.
-- Manage SKU, price and stock quantity.
-- Search products by name and SKU.
-- Track product availability.
-
-### Order Management
-- Create orders with multiple products.
-- Calculate order totals.
-- Confirm and cancel orders.
-- View order details and status.
-- Paginated order list.
-
-## Tech Stack
-
-| Area | Technologies |
+| Layer | Technologies |
 |---|---|
 | Backend | Java 21, Spring Boot |
-| Data access | Spring Data JPA, Hibernate |
+| Persistence | Spring Data JPA, Hibernate |
 | Database | PostgreSQL 17 |
 | Frontend | Angular, TypeScript, SCSS |
-| API | REST, HTTP, JSON |
-| API documentation | Swagger / OpenAPI |
+| API | REST, JSON |
+| Documentation | Swagger / OpenAPI |
 | Containerization | Docker, Docker Compose |
-| Build tools | Maven, npm |
+| Build | Maven, npm |
 
 ## Architecture
 
-SimpleERP follows a **modular monolith architecture**.
+SimpleERP uses a modular monolith architecture. Business responsibilities are separated into independent modules within a single Spring Boot application.
 
-The application is organized into distinct business modules, keeping responsibilities separated while maintaining a single backend application.
+```text
+                 Angular Frontend
+                        |
+                     REST API
+                        |
+                 Spring Boot Backend
+                        |
+             +----------+----------+
+             |          |          |
+           Clients   Products    Orders
+             |          |          |
+             +----------+----------+
+                        |
+                    PostgreSQL
+```
+
+### Project Structure
 
 ```text
 simpleErp/
@@ -64,27 +89,17 @@ simpleErp/
 │
 ├── infrastructure/
 │   ├── docker-compose.yml
-│   └── .env
+│   ├── .env
+│   └── .env.example
+│
+├── doc/
+│   ├── dashboard.png
+│   ├── clienti.png
+│   ├── prodotti.png
+│   └── ordini.png
 │
 └── README.md
 ```
-
-### Backend
-
-The backend exposes REST APIs and handles business logic, persistence and data validation.
-
-Main business modules:
-- Clients
-- Products
-- Orders
-
-### Frontend
-
-The Angular application provides the user interface and communicates with the backend through HTTP requests.
-
-### Database
-
-PostgreSQL stores application data. Spring Data JPA and Hibernate handle persistence and entity mapping.
 
 ## Getting Started
 
@@ -93,7 +108,7 @@ PostgreSQL stores application data. Spring Data JPA and Hibernate handle persist
 - Docker Desktop
 - Docker Compose
 
-No local Java, Node.js or PostgreSQL installation is required when running the complete application through Docker.
+No local Java, Node.js or PostgreSQL installation is required to run the complete application using Docker.
 
 ### Configuration
 
@@ -105,17 +120,19 @@ POSTGRES_USER=simpleerp
 POSTGRES_PASSWORD=your_password
 ```
 
-Use your own database password.
+You can use `.env.example` as a starting point.
 
 ### Run the application
 
-From the `infrastructure` directory, execute:
+Open a terminal in the `infrastructure` directory and execute:
 
 ```bash
 docker compose up --build -d
 ```
 
-Docker Compose starts the following services:
+Docker Compose builds and starts the frontend, backend and database.
+
+### Application URLs
 
 | Service | URL |
 |---|---|
@@ -130,23 +147,19 @@ Docker Compose starts the following services:
 docker compose down
 ```
 
-To remove the database volume as well:
+To remove containers and the database volume:
 
 ```bash
 docker compose down -v
 ```
 
-**Warning:** This command permanently deletes the data stored in the PostgreSQL Docker volume.
+**Warning:** Removing the volume permanently deletes the stored database data.
 
-## API Documentation
+## REST API
 
-The REST API documentation is available through Swagger UI:
+The backend exposes REST endpoints for the main business resources.
 
-http://localhost:8080/swagger-ui/index.html
-
-Main API resources:
-
-| Resource | Endpoint |
+| Resource | Base Endpoint |
 |---|---|
 | Clients | `/api/clients` |
 | Products | `/api/products` |
@@ -154,11 +167,13 @@ Main API resources:
 
 The API supports CRUD operations, pagination, filtering and order lifecycle management.
 
+Interactive API documentation is available through Swagger UI.
+
 ## Testing
 
 The backend includes automated tests developed with JUnit and Mockito.
 
-Run the backend tests with:
+Run the backend tests from the `backend/SimpleErp` directory:
 
 ```bash
 ./mvnw test
@@ -172,13 +187,14 @@ On Windows:
 
 ## Future Improvements
 
-Potential extensions include:
-- Role-based access control and authentication.
+Potential extensions:
+
+- Authentication and role-based authorization.
 - Advanced reporting and analytics.
 - Inventory movement history.
-- Automated integration tests.
-- CI/CD pipeline.
+- CI/CD automation.
+- Cloud deployment.
 
 ## Author
 
-Developed as a personal software engineering project to explore full-stack application development with Java, Spring Boot, Angular and PostgreSQL.
+Developed as a personal software engineering project to practice backend development, REST API design, database management and full-stack application development.
