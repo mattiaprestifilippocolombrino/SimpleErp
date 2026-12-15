@@ -1,0 +1,268 @@
+
+<div class="clients-page">
+
+  <!-- Intestazione della pagina -->
+  <div class="page-heading">
+    <div>
+      <h2>Clienti</h2>
+      <p>Gestisci i clienti e le informazioni anagrafiche.</p>
+    </div>
+
+    <button
+      class="primary-button"
+      type="button"
+      (click)="openCreateForm()">
+      <span>＋</span>
+      Nuovo cliente
+    </button>
+  </div>
+
+  <!-- Riepilogo clienti -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span class="stat-label">Totale clienti</span>
+      <span class="stat-value">{{ totalClients() }}</span>
+      <span class="stat-description">Clienti registrati</span>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-label">Risultati visualizzati</span>
+      <span class="stat-value">{{ clients().length }}</span>
+      <span class="stat-description">Clienti in questa pagina</span>
+    </div>
+
+  </div>
+
+  <!-- Tabella clienti -->
+  <div class="table-card">
+
+    <div class="table-heading">
+      <div>
+        <h3>Elenco clienti</h3>
+        <p>Consulta e gestisci i tuoi clienti.</p>
+      </div>
+
+      <!-- Barra di ricerca -->
+      <div class="search-box">
+        <span>⌕</span>
+
+        <input
+          type="text"
+          placeholder="Cerca per nome o email..."
+          [value]="searchTerm()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <!-- Stato di caricamento -->
+    @if (loading()) {
+      <p class="loading-message">Caricamento clienti...</p>
+    }
+
+    <!-- Stato di errore -->
+    @if (error()) {
+      <p class="error-message">{{ error() }}</p>
+    }
+
+    <!-- Tabella -->
+    @if (!loading() && !error()) {
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Email</th>
+              <th>Telefono</th>
+              <th class="actions-column">Azioni</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (client of clients(); track client.id) {
+              <tr>
+                <td>
+                  <div class="client-info">
+                    <div class="client-avatar">
+                      {{ client.name.charAt(0) }}
+                    </div>
+
+                    <span class="client-name">
+                      {{ client.name }}
+                    </span>
+                  </div>
+                </td>
+
+                <td>{{ client.email }}</td>
+                <td>{{ client.phone }}</td>
+
+                <td class="actions-column">
+                  <!-- Modifica cliente -->
+                  <button
+                    class="icon-button"
+                    type="button"
+                    title="Modifica cliente"
+                    (click)="openEditForm(client)">
+                    ✎
+                  </button>
+
+                  <!-- Elimina cliente -->
+                  <button
+                    class="icon-button delete-button"
+                    type="button"
+                    title="Elimina cliente"
+                    [disabled]="deletingClientId() === client.id"
+                    (click)="deleteClient(client)">
+                    {{ deletingClientId() === client.id ? '...' : '×' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">
+                  Nessun cliente trovato.
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <!-- Paginazione -->
+      <div class="pagination">
+
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="currentPage() === 0 || loading()"
+          (click)="previousPage()">
+          ← Precedente
+        </button>
+
+        <span>
+          Pagina {{ currentPage() + 1 }} di {{ totalPages() }}
+          ({{ totalClients() }} clienti)
+        </span>
+
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="currentPage() + 1 >= totalPages() || loading()"
+          (click)="nextPage()">
+          Successiva →
+        </button>
+
+      </div>
+    }
+
+  </div>
+
+  <!-- Finestra di creazione e modifica cliente -->
+  @if (showCreateForm()) {
+    <div class="modal-backdrop" (click)="closeCreateForm()">
+
+      <div class="modal-card" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h3>
+              {{ selectedClient() ? 'Modifica cliente' : 'Nuovo cliente' }}
+            </h3>
+
+            <p>
+              {{ selectedClient()
+                ? 'Aggiorna le informazioni del cliente.'
+                : 'Inserisci le informazioni anagrafiche.' }}
+            </p>
+          </div>
+
+          <button
+            class="modal-close"
+            type="button"
+            (click)="closeCreateForm()">
+            ×
+          </button>
+        </div>
+
+        <form (submit)="onCreateClient($event)">
+
+          <!-- Nome -->
+          <div class="form-group">
+            <label for="name">Nome completo *</label>
+
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Es. Mario Rossi"
+              maxlength="120"
+              [value]="selectedClient()?.name ?? ''"
+              required />
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email</label>
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="nome@email.com"
+              maxlength="150"
+              [value]="selectedClient()?.email ?? ''" />
+          </div>
+
+          <!-- Telefono -->
+          <div class="form-group">
+            <label for="phone">Telefono</label>
+
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              placeholder="Es. 333 1234567"
+              maxlength="30"
+              [value]="selectedClient()?.phone ?? ''" />
+          </div>
+
+          <!-- Errore di salvataggio -->
+          @if (formError()) {
+            <p class="form-error">{{ formError() }}</p>
+          }
+
+          <!-- Azioni -->
+          <div class="modal-actions">
+
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="closeCreateForm()">
+              Annulla
+            </button>
+
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="saving()">
+              {{
+                saving()
+                  ? 'Salvataggio...'
+                  : (selectedClient() ? 'Aggiorna cliente' : 'Salva cliente')
+              }}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  }
+
+</div>

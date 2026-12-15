@@ -1,0 +1,352 @@
+
+// ==========================================
+// PALETTE - MODERN MIAMI
+// ==========================================
+
+$primary: #635bff;
+$primary-hover: #5148e8;
+$primary-light: #eeedff;
+
+$accent-pink: #ff6b91;
+$accent-coral: #ff8566;
+$accent-cyan: #42c8d5;
+$accent-purple: #9b75ed;
+
+$sidebar: #ffffff;
+$sidebar-hover: #f7f5ff;
+$sidebar-active: #f0edff;
+
+$background: #f7f8fc;
+$surface: #ffffff;
+
+$text: #30364b;
+$text-muted: #858da1;
+$border: #eaecf3;
+
+
+// ==========================================
+// LAYOUT
+// ==========================================
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: $background;
+  color: $text;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+
+// ==========================================
+// SIDEBAR
+// ==========================================
+
+.sidebar {
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  width: 250px;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 26px 16px 18px;
+
+  background: $sidebar;
+  border-right: 1px solid $border;
+  color: $text;
+}
+
+
+// ==========================================
+// BRAND
+// ==========================================
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 10px 34px;
+
+  color: $text;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    $accent-pink,
+    $accent-coral
+  );
+
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+
+  box-shadow: 0 5px 13px rgba(255, 107, 145, 0.22);
+}
+
+
+// ==========================================
+// NAVIGAZIONE
+// ==========================================
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.navigation-title {
+  margin: 0 10px 12px;
+
+  color: #a0a6b6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.navigation-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 45px;
+  box-sizing: border-box;
+  padding: 0 13px;
+
+  border-radius: 9px;
+
+  color: #737c91;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: $sidebar-hover;
+    color: $primary;
+    transform: translateX(2px);
+  }
+
+  &.active {
+    background: $sidebar-active;
+    color: $primary;
+    font-weight: 650;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+
+      width: 3px;
+      border-radius: 0 5px 5px 0;
+      background: linear-gradient(
+        180deg,
+        $primary,
+        $accent-purple
+      );
+    }
+  }
+}
+
+
+// ==========================================
+// FOOTER SIDEBAR
+// ==========================================
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 10px 4px;
+
+  border-top: 1px solid $border;
+
+  color: #a0a6b6;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+// ==========================================
+// AREA PRINCIPALE
+// ==========================================
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  background: $background;
+}
+
+
+// ==========================================
+// TOPBAR
+// ==========================================
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 16px 34px;
+
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid $border;
+
+  h1 {
+    margin: 0;
+    color: $text;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: $text-muted;
+    font-size: 12px;
+  }
+}
+
+
+// ==========================================
+// CONTENUTO PAGINE
+// ==========================================
+
+.page-content {
+  width: 100%;
+  max-width: 1600px;
+  box-sizing: border-box;
+  padding: 30px 34px;
+  margin: 0 auto;
+}
+
+
+// ==========================================
+// WELCOME CARD
+// ==========================================
+
+.welcome-card {
+  padding: 28px;
+
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(48, 54, 75, 0.025);
+
+  h2 {
+    margin: 0 0 10px;
+    color: $text;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+}
+
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 215px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .page-content {
+    padding: 24px;
+  }
+
+  .topbar {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+@media (max-width: 650px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: auto;
+    padding: 14px 16px;
+  }
+
+  .brand {
+    padding: 0 4px 14px;
+  }
+
+  .navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .navigation-title,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .navigation-link {
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+
+    &.active::before {
+      display: none;
+    }
+  }
+
+  .topbar {
+    position: static;
+    min-height: 65px;
+    padding: 14px 18px;
+  }
+
+  .page-content {
+    padding: 18px;
+  }
+}

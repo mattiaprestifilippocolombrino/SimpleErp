@@ -1,0 +1,129 @@
+
+<div class="dashboard-page">
+
+  <div class="page-heading">
+    <div>
+      <h2>Dashboard</h2>
+      <p>Ecco una panoramica della tua attività.</p>
+    </div>
+
+    <span class="date-label">
+      {{ today | date:'MMMM yyyy':'':'it-IT' }}
+    </span>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Clienti</span>
+        <span class="stat-icon blue">♙</span>
+      </div>
+      <div class="stat-value">{{ totalClients() }}</div>
+      <span class="stat-description">Clienti registrati</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Prodotti</span>
+        <span class="stat-icon purple">▤</span>
+      </div>
+      <div class="stat-value">{{ totalProducts() }}</div>
+      <span class="stat-description">Prodotti a catalogo</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Ordini</span>
+        <span class="stat-icon orange">▣</span>
+      </div>
+      <div class="stat-value">{{ totalOrders() }}</div>
+      <span class="stat-description">Ordini registrati</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Valore ordini</span>
+        <span class="stat-icon green">€</span>
+      </div>
+      <div class="stat-value">
+        {{ orderValue() | currency:'EUR':'symbol':'1.2-2':'it-IT' }}
+      </div>
+      <span class="stat-description">Valore degli ordini caricati</span>
+    </div>
+
+  </div>
+
+  @if (loading()) {
+    <p>Caricamento dati...</p>
+  }
+
+  @if (error()) {
+    <p class="error-message">{{ error() }}</p>
+    <button (click)="loadDashboard()">Riprova</button>
+  }
+
+  <div class="content-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Ordini recenti</h3>
+        <p>Gli ultimi ordini registrati nel gestionale.</p>
+      </div>
+
+      <a routerLink="/orders" class="view-all">
+        Vedi tutti →
+      </a>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Ordine</th>
+            <th>Cliente</th>
+            <th>Data</th>
+            <th>Importo</th>
+            <th>Stato</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (order of recentOrders(); track order.id) {
+            <tr>
+              <td class="order-id">#{{ order.id }}</td>
+              <td>{{ order.clientName }}</td>
+              <td>{{ order.orderDate | date:'dd/MM/yyyy' }}</td>
+              <td class="order-amount">
+                {{ order.totalAmount | currency:'EUR':'symbol':'1.2-2':'it-IT' }}
+              </td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class.pending]="order.status === 'PENDING'"
+                  [class.confirmed]="order.status === 'CONFIRMED'"
+                  [class.shipped]="order.status === 'SHIPPED'"
+                  [class.delivered]="order.status === 'DELIVERED'"
+                  [class.cancelled]="order.status === 'CANCELLED'">
+                  {{ order.status }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-state">
+                @if (loading()) {
+                  Caricamento ordini...
+                } @else {
+                  Nessun ordine presente.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

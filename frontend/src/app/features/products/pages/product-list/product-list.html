@@ -1,0 +1,235 @@
+
+<div class="page-header">
+  <div>
+    <h1>Prodotti</h1>
+    <p>Gestisci il catalogo dei tuoi prodotti.</p>
+  </div>
+
+  <button
+    class="primary-button"
+    type="button"
+    (click)="openCreateForm()">
+    + Nuovo prodotto
+  </button>
+</div>
+
+<!-- Riepilogo -->
+<div class="summary-card">
+  <span>Prodotti totali</span>
+  <strong>{{ totalProducts() }}</strong>
+</div>
+
+<!-- Ricerca per nome e SKU -->
+<div class="search-filters">
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Cerca per nome prodotto..."
+      [value]="searchName()"
+      (input)="onSearchName($any($event.target).value)"
+    />
+  </div>
+
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Cerca per codice SKU..."
+      [value]="searchSku()"
+      (input)="onSearchSku($any($event.target).value)"
+    />
+  </div>
+</div>
+
+@if (loading()) {
+  <p>Caricamento prodotti...</p>
+} @else if (error()) {
+  <p class="error-message">{{ error() }}</p>
+  <button type="button" (click)="loadProducts(currentPage())">
+    Riprova
+  </button>
+} @else {
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Prodotto</th>
+          <th>SKU</th>
+          <th>Prezzo</th>
+          <th>Disponibilità</th>
+          <th>Stato</th>
+          <th>Azioni</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (product of products(); track product.id) {
+          <tr>
+            <td>
+              <strong>{{ product.name }}</strong>
+              <small>{{ product.description }}</small>
+            </td>
+
+            <td>{{ product.sku }}</td>
+            <td>{{ product.price | currency:'EUR' }}</td>
+            <td>{{ product.stockQuantity }}</td>
+
+            <td>
+              <span [class.inactive]="!product.active">
+                {{ product.active ? 'Attivo' : 'Disattivato' }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="action-button"
+                type="button"
+                (click)="openEditForm(product)">
+                Modifica
+              </button>
+
+              <button
+                class="delete-button"
+                type="button"
+                (click)="deleteProduct(product)"
+                [disabled]="deletingProductId() === product.id">
+                {{ deletingProductId() === product.id ? 'Eliminazione...' : 'Elimina' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">Nessun prodotto trovato.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginazione -->
+  <div class="pagination">
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="currentPage() === 0 || loading()"
+      (click)="previousPage()">
+      ← Precedente
+    </button>
+
+    <span>
+      Pagina {{ currentPage() + 1 }} di {{ totalPages() }}
+      ({{ totalProducts() }} prodotti)
+    </span>
+
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="currentPage() + 1 >= totalPages() || loading()"
+      (click)="nextPage()">
+      Successiva →
+    </button>
+  </div>
+}
+
+<!-- Modulo creazione e modifica -->
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>
+          {{ selectedProduct() ? 'Modifica prodotto' : 'Nuovo prodotto' }}
+        </h2>
+
+        <button type="button" (click)="closeForm()">×</button>
+      </div>
+
+      <form (submit)="onSaveProduct($event)">
+
+        <div class="form-group">
+          <label>Nome prodotto</label>
+          <input
+            name="name"
+            required
+            maxlength="120"
+            [value]="selectedProduct()?.name ?? ''"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Descrizione</label>
+          <textarea
+            name="description"
+            maxlength="500">{{ selectedProduct()?.description ?? '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Codice SKU</label>
+          <input
+            name="sku"
+            required
+            maxlength="50"
+            [value]="selectedProduct()?.sku ?? ''"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prezzo (€)</label>
+            <input
+              name="price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              [value]="selectedProduct()?.price ?? 0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Quantità disponibile</label>
+            <input
+              name="stockQuantity"
+              type="number"
+              min="0"
+              step="1"
+              required
+              [value]="selectedProduct()?.stockQuantity ?? 0"
+            />
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input
+              type="checkbox"
+              name="active"
+              [checked]="selectedProduct()?.active ?? true"
+            />
+            Prodotto attivo
+          </label>
+        </div>
+
+        @if (formError()) {
+          <p class="error-message">{{ formError() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeForm()">
+            Annulla
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving()">
+            {{ saving() ? 'Salvataggio...' : (selectedProduct() ? 'Aggiorna prodotto' : 'Salva prodotto') }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}

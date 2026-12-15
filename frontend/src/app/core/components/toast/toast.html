@@ -1,0 +1,25 @@
+<div class="toast-container">
+  @for (notification of notificationService.notifications(); track notification.id) {
+    <div
+      class="toast"
+      [class.success]="notification.type === 'success'"
+      [class.error]="notification.type === 'error'"
+    >
+      <span class="toast-icon">
+        {{ notification.type === 'success' ? '✓' : '!' }}
+      </span>
+
+      <span class="toast-message">
+        {{ notification.message }}
+      </span>
+
+      <button
+        class="close-button"
+        (click)="notificationService.remove(notification.id)"
+        aria-label="Chiudi notifica"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

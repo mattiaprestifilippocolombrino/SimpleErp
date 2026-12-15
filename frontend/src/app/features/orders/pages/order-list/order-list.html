@@ -1,0 +1,305 @@
+
+<div class="page-header">
+  <div>
+    <h1>Ordini</h1>
+    <p>Visualizza e gestisci gli ordini dei tuoi clienti.</p>
+  </div>
+
+  <button
+    class="primary-button"
+    type="button"
+    (click)="openCreateForm()">
+    + Nuovo ordine
+  </button>
+</div>
+
+<!-- Riepilogo -->
+<div class="summary-card">
+  <span>Ordini totali</span>
+  <strong>{{ totalOrders() }}</strong>
+</div>
+
+@if (actionError()) {
+  <p class="error-message">{{ actionError() }}</p>
+}
+
+@if (loading()) {
+  <p>Caricamento ordini...</p>
+} @else if (error()) {
+  <p class="error-message">{{ error() }}</p>
+  <button type="button" (click)="loadOrders(currentPage())">
+    Riprova
+  </button>
+} @else {
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Ordine</th>
+          <th>Cliente</th>
+          <th>Data</th>
+          <th>Prodotti</th>
+          <th>Totale</th>
+          <th>Stato</th>
+          <th>Azioni</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (order of orders(); track order.id) {
+          <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.clientName }}</td>
+            <td>{{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ order.items.length }}</td>
+            <td>{{ order.totalAmount | currency:'EUR' }}</td>
+
+            <td>
+              <span [class]="'status ' + order.status.toLowerCase()">
+                {{ order.status }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="action-button"
+                type="button"
+                (click)="viewOrder(order)">
+                Dettagli
+              </button>
+
+              @if (order.status === 'PENDING') {
+                <button
+                  class="confirm-button"
+                  type="button"
+                  [disabled]="processingOrderId() === order.id"
+                  (click)="confirmOrder(order)">
+                  {{ processingOrderId() === order.id ? 'Attendi...' : 'Conferma' }}
+                </button>
+
+                <button
+                  class="cancel-button"
+                  type="button"
+                  [disabled]="processingOrderId() === order.id"
+                  (click)="cancelOrder(order)">
+                  Annulla
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">Nessun ordine presente.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginazione -->
+  <div class="pagination">
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="currentPage() === 0 || loading()"
+      (click)="previousPage()">
+      ← Precedente
+    </button>
+
+    <span>
+      Pagina {{ currentPage() + 1 }} di {{ totalPages() }}
+      ({{ totalOrders() }} ordini)
+    </span>
+
+    <button
+      class="secondary-button"
+      type="button"
+      [disabled]="currentPage() + 1 >= totalPages() || loading()"
+      (click)="nextPage()">
+      Successiva →
+    </button>
+  </div>
+}
+
+<!-- Modal creazione ordine -->
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nuovo ordine</h2>
+        <button type="button" (click)="closeForm()">×</button>
+      </div>
+
+      <form (submit)="onSaveOrder($event)">
+        <div class="form-group">
+          <label>Cliente</label>
+          <select required (change)="updateClient($event)">
+            <option value="">Seleziona un cliente</option>
+            @for (client of clients(); track client.id) {
+              <option [value]="client.id">{{ client.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="items-header">
+          <strong>Prodotti dell'ordine</strong>
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="addItem()">
+            + Aggiungi prodotto
+          </button>
+        </div>
+
+        @for (item of orderItems(); track $index; let i = $index) {
+          <div class="order-item-row">
+            <div class="form-group">
+              <label>Prodotto</label>
+              <select
+                required
+                [value]="item.productId ?? ''"
+                (change)="updateProduct(i, $event)">
+                <option value="">Seleziona prodotto</option>
+
+                @for (product of products(); track product.id) {
+                  @if (product.active) {
+                    <option [value]="product.id">
+                      {{ product.name }} — {{ product.price | currency:'EUR' }}
+                    </option>
+                  }
+                }
+              </select>
+            </div>
+
+            <div class="form-group quantity-field">
+              <label>Quantità</label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                [value]="item.quantity"
+                (input)="updateQuantity(i, $event)"
+              />
+            </div>
+
+            <button
+              type="button"
+              class="delete-button"
+              [disabled]="orderItems().length === 1"
+              (click)="removeItem(i)">
+              ×
+            </button>
+          </div>
+        }
+
+        @if (formError()) {
+          <p class="error-message">{{ formError() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeForm()">
+            Annulla
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving()">
+            {{ saving() ? 'Creazione...' : 'Crea ordine' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Caricamento dettagli -->
+@if (loadingDetails()) {
+  <div class="modal-backdrop">
+    <div class="modal-card">
+      <p>Caricamento dettagli ordine...</p>
+    </div>
+  </div>
+}
+
+@if (detailsError()) {
+  <p class="error-message">{{ detailsError() }}</p>
+}
+
+<!-- Modal dettaglio ordine -->
+@if (selectedOrder(); as order) {
+  <div class="modal-backdrop" (click)="closeDetails()">
+    <div
+      class="modal-card details-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Ordine #{{ order.id }}</h2>
+          <p>{{ order.clientName }}</p>
+        </div>
+
+        <button type="button" (click)="closeDetails()">×</button>
+      </div>
+
+      <div class="order-information">
+        <div>
+          <span>Data ordine</span>
+          <strong>{{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}</strong>
+        </div>
+
+        <div>
+          <span>Stato</span>
+          <strong>{{ order.status }}</strong>
+        </div>
+      </div>
+
+      <h3>Prodotti ordinati</h3>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Prodotto</th>
+              <th>SKU</th>
+              <th>Quantità</th>
+              <th>Prezzo</th>
+              <th>Subtotale</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of order.items; track item.id) {
+              <tr>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unitPrice | currency:'EUR' }}</td>
+                <td>{{ item.subtotal | currency:'EUR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="order-total">
+        <span>Totale ordine</span>
+        <strong>{{ order.totalAmount | currency:'EUR' }}</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeDetails()">
+          Chiudi
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

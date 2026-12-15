@@ -1,0 +1,75 @@
+
+<!-- Contenitore principale dell'applicazione -->
+<div class="app-layout">
+
+  <!-- Menu laterale -->
+  <aside class="sidebar">
+
+    <!-- Logo e nome del gestionale -->
+    <div class="brand">
+      <span class="brand-icon">S</span>
+      <span>SimpleERP</span>
+    </div>
+
+    <!-- Menu di navigazione -->
+    <nav class="navigation">
+
+      <p class="navigation-title">MENU PRINCIPALE</p>
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         class="navigation-link">
+        <span>▦</span>
+        Dashboard
+      </a>
+
+      <a routerLink="/clients"
+         routerLinkActive="active"
+         class="navigation-link">
+        <span>♙</span>
+        Clienti
+      </a>
+
+      <a routerLink="/products"
+         routerLinkActive="active"
+         class="navigation-link">
+        <span>▤</span>
+        Prodotti
+      </a>
+
+      <a routerLink="/orders"
+         routerLinkActive="active"
+         class="navigation-link">
+        <span>▣</span>
+        Ordini
+      </a>
+
+    </nav>
+
+    <!-- Footer della sidebar -->
+    <div class="sidebar-footer">
+      SimpleERP · Versione 1.0
+    </div>
+
+  </aside>
+
+  <!-- Area principale -->
+  <main class="main-content">
+
+    <!-- Intestazione generale -->
+    <header class="topbar">
+      <div>
+        <h1>SimpleERP</h1>
+        <p>Gestione aziendale</p>
+      </div>
+    </header>
+
+    <!-- Angular caricherà qui la pagina selezionata -->
+    <section class="page-content">
+      <router-outlet />
+    </section>
+
+  </main>
+
+</div>
+<app-toast />
